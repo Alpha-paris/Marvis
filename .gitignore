@@ -37,7 +37,7 @@ app/data/
 *.onnx
 *.bin
 
-# Marvis's own data and downloads stay on the Mac / NEURO drive
+# Marvis's own data and downloads stay on the Mac / external drive
 library/
 app/data/
 logs/

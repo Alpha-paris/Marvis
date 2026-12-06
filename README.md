@@ -69,7 +69,7 @@ flowchart LR
 ## 🚀 Run it
 
 ```sh
-./start_ai_glasses_app.command      # starts Ollama, the companion and opens http://127.0.0.1:8765
+./start_marvis.command      # starts Ollama, the companion and opens http://127.0.0.1:8765
 cd app && python3 -m unittest tests.test_companion   # run the tests
 ```
 First-time setup (models, voices, Python environments): see [`docs/ORIGINAL_NOTES.md`](docs/ORIGINAL_NOTES.md).

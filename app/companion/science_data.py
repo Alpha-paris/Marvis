@@ -22,7 +22,7 @@ from typing import Any
 
 from .settings import PROJECT_ROOT, config
 
-DB = Path(__import__("os").environ.get("AI_GLASSES_LIBRARY") or PROJECT_ROOT / "library") / "science.db"
+DB = Path(__import__("os").environ.get("MARVIS_LIBRARY") or PROJECT_ROOT / "library") / "science.db"
 OAI = "https://oaipmh.arxiv.org/oai"
 SETS = ["math", "physics"]          # arXiv's "physics" set covers astro-ph, cond-mat, gr-qc, hep-*, math-ph, nlin, nucl-*, quant-ph
 UA = {"User-Agent": "Marvis-offline-library/1 (personal research assistant)"}

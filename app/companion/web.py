@@ -45,7 +45,7 @@ def _json(url: str, timeout: float = 6.0) -> Any:
 def online() -> bool:
     """Is the internet reachable? (cached 30 s, answers in under a second)."""
     global _online_cache
-    if os.environ.get("AI_GLASSES_NO_NET"):
+    if os.environ.get("MARVIS_NO_NET"):
         return False
     stamp, value = _online_cache
     if time.monotonic() - stamp < 30:

@@ -8,7 +8,7 @@
   MathOverflow, LibreTexts Maths/Physics/Statistics, Cross Validated, Astronomy, History of Science & Maths,
   Proof Assistants (Lean/Coq), Computational Science, Theoretical CS, ProofWiki, Chemistry, Engineering…
 - Maths/physics questions now always consult the library; arXiv abstracts only when the title really matches.
-- Tests use their own empty library (AI_GLASSES_LIBRARY).
+- Tests use their own empty library (MARVIS_LIBRARY).
 
 ## 3.22 — Thinks by himself, connects fields, 149 sources
 - Daydream (companion/daydream.py): after 10 quiet minutes, every 20 min he opens a random page of his library, links it
@@ -29,7 +29,7 @@
 - Training-data download removed (RAG only).
 
 ## 3.20 — Offline library (Wikipedia on the NEURO drive)
-- New companion/offline_library.py: downloads Kiwix ZIM files to ai-glasses/library/ in the background (resumes after any stop):
+- New companion/offline_library.py: downloads Kiwix ZIM files to the library folder on the drive in the background (resumes after any stop):
   Wikipedia English full text (2026-06, 52.7 GB), then Wikibooks and Wikiversity.
 - Factual questions ("explain…", "who is…", "what is…", "the theory of…") are answered from the best 2–3 passages of the
   library (search in milliseconds, nothing big loaded into memory), naming the article. Internet search stays for news/prices.
@@ -216,13 +216,13 @@
 - Old lens files backed up to `legacy/lens-ui/`.
 
 **New icon**
-- Marvis and AI Glasses use the new neon-blue AI head icon (`AppIcon.icns` in both apps and in `/Applications/Marvis.app`).
+- Marvis and Marvis use the new neon-blue AI head icon (`AppIcon.icns` in both apps and in `/Applications/Marvis.app`).
 - Old icons kept in `legacy/icons-old/`.
 
 ## 2.1 — 2026-10-25
 
 **Organised**
-- `AI Glasses Advanced/` → `app/`; setup scripts → `scripts/`; requirement files → `requirements/`; old zip and empty skeleton → `legacy/`.
+- `the first version/` → `app/`; setup scripts → `scripts/`; requirement files → `requirements/`; old zip and empty skeleton → `legacy/`.
 - Every path in code, scripts and docs updated; 116 automated checks pass.
 
 **Works on any Mac account**
@@ -238,6 +238,6 @@
 - On an 8 GB Mac the Kokoro voice starts with its int8 model, and switches to it live when memory drops under 10 %.
 
 **Pro tools**
-- `AI Glasses.app` with its own icon.
+- `Marvis.app` with its own icon.
 - `scripts/doctor.command` + `tools/doctor.py`: end-to-end check of every part on a private copy of your data,
   report in `logs/doctor.md`.

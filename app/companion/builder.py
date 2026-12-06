@@ -6,7 +6,7 @@
 4. It runs main.py in the project folder (20 s limit). If it crashes, the error goes back to the model,
    which fixes the code — up to 3 times.
 5. You get a spoken summary; the Build page shows every file, the output, and lets you run, improve or delete.
-Projects live in  ~/ai-glasses/projects/<name>/ . Packages, if needed, go into that project's own .venv.
+Projects live in  the Marvis projects folder, <name>/ . Packages, if needed, go into that project's own .venv.
 """
 from __future__ import annotations
 
@@ -24,7 +24,7 @@ from typing import Any
 
 from .settings import PROJECT_ROOT, config
 
-ROOT = Path(os.environ.get("AI_GLASSES_PROJECTS") or PROJECT_ROOT / "projects")
+ROOT = Path(os.environ.get("MARVIS_PROJECTS") or PROJECT_ROOT / "projects")
 RUN_TIMEOUT = 20
 MAX_FIXES = 3
 _lock = threading.Lock()

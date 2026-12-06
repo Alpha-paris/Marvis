@@ -11,7 +11,7 @@ from typing import Any
 APP_ROOT = Path(__file__).resolve().parents[1]
 PROJECT_ROOT = APP_ROOT.parent
 WEB = APP_ROOT / "web"
-DATA = Path(os.environ.get("AI_GLASSES_DATA", APP_ROOT / "data")).expanduser()
+DATA = Path(os.environ.get("MARVIS_DATA", APP_ROOT / "data")).expanduser()
 DATA.mkdir(parents=True, exist_ok=True)
 
 CONFIG_FILE = DATA / "config.json"
@@ -19,7 +19,7 @@ HISTORY_FILE = DATA / "history.json"
 AUTOMATIONS_FILE = DATA / "automations.json"
 
 # Ollama always runs on this Mac. The override exists only for automated tests.
-OLLAMA_URL = os.environ.get("AI_GLASSES_OLLAMA_URL", "http://127.0.0.1:11434").rstrip("/")
+OLLAMA_URL = os.environ.get("MARVIS_OLLAMA_URL", "http://127.0.0.1:11434").rstrip("/")
 
 DEFAULT_CONFIG: dict[str, Any] = {
     "source_language": "en",

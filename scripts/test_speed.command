@@ -2,13 +2,13 @@
 # Runs the automated checks, then measures Whisper, Argos and Qwen speed on this Mac.
 cd "$(dirname "$0")/.." || exit 1
 PY="./.venv/bin/python"; [ -x "$PY" ] || PY="$(command -v python3)"
-PORT="${AI_GLASSES_PORT:-8765}"
+PORT="${MARVIS_PORT:-8765}"
 echo "== Automated checks (uses stand-in models, about 5 s) =="
 "$PY" -m unittest discover -s "app/tests" || echo "Some checks failed — see above."
 echo
 echo "== Real speed on this Mac =="
 if ! curl -s -m 1 "http://127.0.0.1:$PORT/api/health" >/dev/null; then
-  echo "Start the app first (start_ai_glasses_app.command), then run this again."; exit 1
+  echo "Start the app first (start_marvis.command), then run this again."; exit 1
 fi
 curl -s -X POST -H 'Content-Type: application/json' -d '{}' "http://127.0.0.1:$PORT/api/bench" | "$PY" -c '
 import json, sys

@@ -16,8 +16,8 @@ Marvis is Ayoub's private AI assistant for smart glasses. Everything runs locall
 - `app/web/` — the interface. `app/data/` — his settings, history, memory (personal data: never delete or commit).
 - `Marvis.app` (also installed in /Applications) — launcher: starts the server via
   `scripts/start_marvis_server.command`, then opens a window with `Contents/Resources/window.js`.
-- `start_ai_glasses_app.command` — starts Ollama + server. `Open Marvis.command` — opens the window.
-- Other folders: `ai_glasses_translator/`, `conversational_translator/`, `self_evolving_agent/`, `whisper.cpp/`, `legacy/` (old, don't touch).
+- `start_marvis.command` — starts Ollama + server. `Open Marvis.command` — opens the window.
+- Other folders: old translator folders, `conversational_translator/`, `self_evolving_agent/`, `whisper.cpp/`, `legacy/` (old, don't touch).
 
 ## Engines
 - Brain: Ollama `qwen3.5:4b` (chat + vision). Fallbacks: `qwen3.5:2b`, `qwen2.5:3b`.

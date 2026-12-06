@@ -303,7 +303,7 @@ def two_versions(events: Iterator[dict[str, Any]]) -> Iterator[dict[str, Any]]:
 
 
 class Handler(SimpleHTTPRequestHandler):
-    server_version = "AIGlasses/2.0"
+    server_version = "Marvis/2.0"
     extensions_map = {**SimpleHTTPRequestHandler.extensions_map, ".webmanifest": "application/manifest+json",
                       ".js": "text/javascript", ".svg": "image/svg+xml"}
 
@@ -311,7 +311,7 @@ class Handler(SimpleHTTPRequestHandler):
         super().__init__(*args, directory=str(WEB), **kwargs)
 
     def log_message(self, fmt, *args):
-        if os.environ.get("AI_GLASSES_QUIET"):
+        if os.environ.get("MARVIS_QUIET"):
             return
         line = fmt % args
         if "/api/health" not in line:

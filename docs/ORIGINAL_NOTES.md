@@ -5,11 +5,11 @@ A private AI for smart glasses that runs entirely on this Mac: talk to it, show 
 
 ## Start
 
-Double-click **`AI Glasses.app`** (or `start_ai_glasses_app.command`). It starts Ollama if needed, launches the companion, and opens <http://127.0.0.1:8765>. Models load in the background; the status light turns green when everything is in memory.
+Double-click **`Marvis.app`** (or `start_marvis.command`). It starts Ollama if needed, launches the companion, and opens <http://127.0.0.1:8765>. Models load in the background; the status light turns green when everything is in memory.
 
 | Script | When to use it |
 | --- | --- |
-| `AI Glasses.app` / `start_ai_glasses_app.command` | Every day. On a new Mac or account it repairs itself first. |
+| `Marvis.app` / `start_marvis.command` | Every day. On a new Mac or account it repairs itself first. |
 | `scripts/doctor.command` | Full check of every part (brain, eyes, ears, voice, translation, speed) → `logs/doctor.md`. Uses a private copy of your data. |
 | `scripts/repair_and_setup.command` | Rebuilds Python environments, language packs, Kokoro, Whisper links, and installs Qwen 3.5 4B. Safe to run again. |
 | `scripts/test_speed.command` | Automated checks + speed of Whisper, Argos and Qwen on this Mac. |
@@ -48,22 +48,22 @@ ollama pull qwen2.5vl:3b    # vision: camera and photos (optional, ~3.2 GB)
 ## Project layout
 
 ```
-ai-glasses/
-├── start_ai_glasses_app.command   ← double-click to start everything
-├── app/                           the app (was "AI Glasses Advanced")
+marvis/
+├── start_marvis.command   ← double-click to start everything
+├── app/                           the app (was "the first version")
 │   ├── server.py                  entry point
 │   ├── companion/                 backend: stt, llm, translation, speech, memory, tools
 │   ├── web/                       the interface (http://127.0.0.1:8765)
 │   ├── data/                      your settings, history, memory
 │   └── tests/                     116 automated checks
-├── ai_glasses_translator/         terminal live translator (Whisper engine shared with the app)
+├── old translator/         terminal live translator (Whisper engine shared with the app)
 ├── conversational_translator/     text agent + Kokoro / Chatterbox voice workers
 ├── self_evolving_agent/           LoRA/DPO self-training agent (MLX on Mac)
 ├── projects/                      mini-projects the app builds by voice (sea_runner…)
 ├── whisper.cpp/                   local speech recognition (build + models)
 ├── voices/                        voice models (Kokoro) and cloned-voice samples
 ├── media/                         photos and videos taken by voice
-├── AI Glasses.app                 Mac launcher with icon
+├── Marvis.app                 Mac launcher with icon
 ├── scripts/                       doctor · repair_and_setup · setup_kokoro_tts · setup_voice_clone · test_speed
 ├── requirements/                  pip requirement files for each engine
 ├── tools/                         doctor.py, Argos language-pack installers

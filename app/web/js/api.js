@@ -8,7 +8,7 @@ export async function api(path, method = 'GET', data) {
       body: data ? JSON.stringify(data) : undefined,
     });
   } catch {
-    return { ok: false, error: 'The companion server is not running. Start it with start_ai_glasses_app.command.' };
+    return { ok: false, error: 'The companion server is not running. Start it with start_marvis.command.' };
   }
   try {
     const result = await response.json();

@@ -74,7 +74,7 @@ def accept(candidate: dict[str, Any]) -> tuple[bool, str, dict[str, Any] | None]
              "added": time.strftime("%Y-%m-%d %H:%M")}
     try:
         if kind == "hue":
-            answer = _http("POST", f"http://{host}/api", {"devicetype": "ai_glasses#marvis"})
+            answer = _http("POST", f"http://{host}/api", {"devicetype": "marvis#mac"})
             item = (answer or [{}])[0] if isinstance(answer, list) else {}
             if "success" in item:
                 entry["user"] = item["success"]["username"]

@@ -52,7 +52,7 @@ async function refreshHealth() {
   const h = await api('/api/health');
   const dot = $('engineDot'), rail = $('railStatus');
   if (!h || h.ok === false) {
-    $('engineLine').textContent = 'Companion offline — run start_ai_glasses_app.command';
+    $('engineLine').textContent = 'Companion offline — run start_marvis.command';
     document.body.classList.add('engine-problem');
     dot.className = 'dot bad';
     rail.className = 'rail-status bad';

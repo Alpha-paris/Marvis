@@ -4,6 +4,6 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 if curl -s -m 1 http://127.0.0.1:8765/api/health >/dev/null; then echo "Marvis is already running."; exit 0; fi
 AIG_APP=1 "$ROOT/.venv/bin/python" -c 'import subprocess, sys
 subprocess.Popen(["/bin/bash", sys.argv[1]], start_new_session=True, stdin=subprocess.DEVNULL,
-                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)' "$ROOT/start_ai_glasses_app.command"
+                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)' "$ROOT/start_marvis.command"
 echo "Marvis is starting. You can close this window."
 exit 0

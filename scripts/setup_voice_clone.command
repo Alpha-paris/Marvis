@@ -22,7 +22,7 @@ if [[ -z "$PYTHON_BIN" && -n "$UV_BIN" ]]; then
 fi
 ENV_DIR="$PROJECT_ROOT/.venv-chatterbox"
 MODEL_CACHE="$PROJECT_ROOT/voices/chatterbox-cache"
-export UV_CACHE_DIR="/private/tmp/ai-glasses-chatterbox-uv-cache"
+export UV_CACHE_DIR="/private/tmp/marvis-chatterbox-uv-cache"
 trap 'rm -rf "$UV_CACHE_DIR"' EXIT
 
 if [[ -z "$PYTHON_BIN" || -z "$UV_BIN" ]]; then

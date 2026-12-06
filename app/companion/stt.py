@@ -79,7 +79,7 @@ class WhisperServer:
 
     def transcribe(self, audio: bytes, language: str = "auto", prompt: str = "") -> tuple[str, str]:
         import urllib.request
-        boundary = f"----AIGlasses{time.time_ns()}"
+        boundary = f"----Marvis{time.time_ns()}"
         parts = [f"--{boundary}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"speech.wav\"\r\n"
                  "Content-Type: audio/wav\r\n\r\n".encode(), audio, b"\r\n"]
         # Never send detect_language=true: whisper.cpp then ONLY detects the language and returns no text.

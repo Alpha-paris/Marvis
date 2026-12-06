@@ -19,7 +19,7 @@ from typing import Any
 
 from .settings import PROJECT_ROOT, config
 
-LIB = Path(__import__("os").environ.get("AI_GLASSES_LIBRARY") or PROJECT_ROOT / "library")
+LIB = Path(__import__("os").environ.get("MARVIS_LIBRARY") or PROJECT_ROOT / "library")
 CATALOG = "https://library.kiwix.org/catalog/v2/entries?count=5&name={name}"
 # In the order they are fetched. "name" is the Kiwix book name; "fallback" is used if the catalog can't be read.
 # In the order they are fetched (Kiwix book name, label, folder). The newest dated file is found automatically.

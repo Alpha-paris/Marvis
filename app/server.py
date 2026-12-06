@@ -12,11 +12,11 @@ from companion.server import serve  # noqa: E402
 
 
 def main() -> None:
-    host = os.environ.get("AI_GLASSES_HOST", "0.0.0.0")
-    port = int(os.environ.get("AI_GLASSES_PORT", "8765"))
+    host = os.environ.get("MARVIS_HOST", "0.0.0.0")
+    port = int(os.environ.get("MARVIS_PORT", "8765"))
     atexit.register(stt.close)
     atexit.register(store.flush)
-    httpd = serve(host, port, warm=os.environ.get("AI_GLASSES_NO_WARM") != "1")
+    httpd = serve(host, port, warm=os.environ.get("MARVIS_NO_WARM") != "1")
     print("Marvis 2.0")
     print(f"  Open  http://127.0.0.1:{port}")
     print("  Models are loading in the background; the status light turns green when ready.")

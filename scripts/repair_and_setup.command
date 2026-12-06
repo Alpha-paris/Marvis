@@ -78,4 +78,4 @@ else
 fi
 
 echo; [ $FAIL = 0 ] && echo "🎉 Everything is ready. Starting Marvis…" || echo "⚠️  Some steps failed (see ❌ above, also saved in logs/repair.log). Starting anyway…"
-sleep 2; AIG_REPAIRING=1 exec "$ROOT/start_ai_glasses_app.command"
+sleep 2; AIG_REPAIRING=1 exec "$ROOT/start_marvis.command"

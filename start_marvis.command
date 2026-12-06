@@ -6,7 +6,7 @@ mkdir -p "$ROOT/logs"
 LOG="$ROOT/logs/launcher.log"
 exec > >(tee "$LOG") 2>&1   # everything below is also saved in logs/launcher.log
 echo "=== Marvis start $(date) ==="
-PORT="${AI_GLASSES_PORT:-8765}"
+PORT="${MARVIS_PORT:-8765}"
 PY="$ROOT/.venv/bin/python"
 # Marvis app window (Chrome/Edge/Brave "app" window, or Safari) — shared with Marvis.app.
 . "$ROOT/scripts/marvis_window.sh"

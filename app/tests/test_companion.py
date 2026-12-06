@@ -36,12 +36,12 @@ for f in BIN.iterdir():
     "ollama_model": "qwen2.5:3b", "vision_model": "qwen2.5vl:3b"}))
 
 OLLAMA = mock_ollama.start()
-os.environ["AI_GLASSES_OLLAMA_URL"] = f"http://127.0.0.1:{OLLAMA.server_address[1]}"
-os.environ["AI_GLASSES_DATA"] = str(TMP / "data")
-os.environ["AI_GLASSES_QUIET"] = "1"
-os.environ["AI_GLASSES_NO_NET"] = "1"
-os.environ["AI_GLASSES_LIBRARY"] = str(TMP / "library")   # never the real NEURO library
-os.environ["AI_GLASSES_PROJECTS"] = str(TMP / "projects")
+os.environ["MARVIS_OLLAMA_URL"] = f"http://127.0.0.1:{OLLAMA.server_address[1]}"
+os.environ["MARVIS_DATA"] = str(TMP / "data")
+os.environ["MARVIS_QUIET"] = "1"
+os.environ["MARVIS_NO_NET"] = "1"
+os.environ["MARVIS_LIBRARY"] = str(TMP / "library")   # never the real NEURO library
+os.environ["MARVIS_PROJECTS"] = str(TMP / "projects")
 sys.path.insert(0, str(APP))
 
 from companion import llm, store, stt  # noqa: E402
@@ -449,7 +449,7 @@ class OnlineBrainTests(unittest.TestCase):
         from companion import knowledge, server
         knowledge.add("wiki", "Hakim Ziyech", "Hakim Ziyech: a Moroccan footballer who plays as a winger.",
                       [{"name": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Hakim_Ziyech"}])
-        found = server.online_context("who is Hakim Ziyech?")   # AI_GLASSES_NO_NET: offline
+        found = server.online_context("who is Hakim Ziyech?")   # MARVIS_NO_NET: offline
         self.assertTrue(found["offline"])
         self.assertIn("Moroccan footballer", found["context"])
         self.assertIsNone(server.online_context("who is Albert Einstein?"))

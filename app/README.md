@@ -1,6 +1,6 @@
-# AI Glasses companion (v2)
+# Marvis companion (v2)
 
-Start from the project root with `start_ai_glasses_app.command`, or here with `../.venv/bin/python server.py`, then open <http://127.0.0.1:8765>.
+Start from the project root with `start_marvis.command`, or here with `../.venv/bin/python server.py`, then open <http://127.0.0.1:8765>.
 
 ## Code map
 
