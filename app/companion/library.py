@@ -289,7 +289,7 @@ def context_for(question: str, budget: int = 1400) -> tuple[str, list[str]]:
 
 
 # ------------------------------------------------------------------ downloading packs
-UA = {"User-Agent": "AI-Glasses-Library/1 (personal assistant)"}
+UA = {"User-Agent": "Marvis-Library/1 (personal assistant)"}
 
 
 def _get(url: str, timeout: float = 60) -> bytes:

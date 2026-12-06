@@ -1,11 +1,11 @@
 #!/bin/bash
-# AI Glasses — double-click to start. Starts Ollama if needed, the companion, then opens the app.
+# Marvis — double-click to start. Starts Ollama if needed, the companion, then opens the app.
 cd "$(dirname "$0")" || exit 1
 ROOT="$(pwd)"
 mkdir -p "$ROOT/logs"
 LOG="$ROOT/logs/launcher.log"
 exec > >(tee "$LOG") 2>&1   # everything below is also saved in logs/launcher.log
-echo "=== AI Glasses start $(date) ==="
+echo "=== Marvis start $(date) ==="
 PORT="${AI_GLASSES_PORT:-8765}"
 PY="$ROOT/.venv/bin/python"
 # Marvis app window (Chrome/Edge/Brave "app" window, or Safari) — shared with Marvis.app.
@@ -61,7 +61,7 @@ fi
 # Always restart, so code updates are picked up.
 OLD=$(lsof -ti tcp:"$PORT" -sTCP:LISTEN 2>/dev/null)
 if [ -n "$OLD" ]; then
-  echo "Restarting AI Glasses (stopping the old server)…"
+  echo "Restarting Marvis (stopping the old server)…"
   kill $OLD 2>/dev/null; sleep 1; kill -9 $OLD 2>/dev/null
 fi
 pkill -f "whisper-server.*--host 127.0.0.1" 2>/dev/null

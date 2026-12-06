@@ -1,12 +1,12 @@
 #!/bin/bash
-# AI Glasses — repair everything on THIS Mac account and install Qwen 4B.
+# Marvis — repair everything on THIS Mac account and install Qwen 4B.
 # Safe to run again: each step skips what already works.
 cd "$(dirname "$0")/.." || exit 1
 ROOT="$(pwd)"; mkdir -p logs
 exec > >(tee "$ROOT/logs/repair.log") 2>&1
 export PATH="$HOME/.local/bin:$HOME/Library/Python/3.9/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
 ok(){ echo "  ✅ $*"; }; bad(){ echo "  ❌ $*"; FAIL=1; }; FAIL=0
-echo "=== AI Glasses repair $(date) — user $(whoami) ==="
+echo "=== Marvis repair $(date) — user $(whoami) ==="
 
 echo "1/7 uv (Python installer)"
 if ! command -v uv >/dev/null; then /usr/bin/python3 -m pip install --user --quiet --disable-pip-version-check uv; fi
@@ -77,5 +77,5 @@ else
   self_evolving_agent/.venv/bin/python -c "import mlx_lm" 2>/dev/null && ok "MLX ready" || bad "self-evolving agent (optional)"
 fi
 
-echo; [ $FAIL = 0 ] && echo "🎉 Everything is ready. Starting AI Glasses…" || echo "⚠️  Some steps failed (see ❌ above, also saved in logs/repair.log). Starting anyway…"
+echo; [ $FAIL = 0 ] && echo "🎉 Everything is ready. Starting Marvis…" || echo "⚠️  Some steps failed (see ❌ above, also saved in logs/repair.log). Starting anyway…"
 sleep 2; AIG_REPAIRING=1 exec "$ROOT/start_ai_glasses_app.command"

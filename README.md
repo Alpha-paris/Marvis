@@ -2,7 +2,7 @@
 
 # 🧠 Marvis — The Offline Mind
 
-**A private AI companion for smart glasses that hears you, thinks, talks back — and knows a whole library.**
+**A private AI companion that hears you, thinks, talks back — and knows a whole library.**
 *No cloud needed. Everything runs on one Mac.*
 
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
@@ -80,7 +80,7 @@ First-time setup (models, voices, Python environments): see [`docs/ORIGINAL_NOTE
 - [x] Offline RAG library with parallel search
 - [x] Maths & physics index (arXiv, OEIS, CODATA)
 - [x] Self-generated thoughts while idle
-- [ ] Running on real glasses hardware
+- [ ] Running on a phone and wearables
 - [ ] Actions: apps, messages, smart-home control
 - [ ] Personality fine-tuning (LoRA) on its own conversations
 

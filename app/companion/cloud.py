@@ -177,11 +177,11 @@ def ready() -> bool:
 
 def _request(path: str, payload: dict | None, timeout: float, provider: str | None = None) -> Any:
     s = settings(provider)
-    headers = {"Content-Type": "application/json", "User-Agent": "AI-Glasses/2"}
+    headers = {"Content-Type": "application/json", "User-Agent": "Marvis/2"}
     if s["key"]:
         headers["Authorization"] = f"Bearer {s['key']}"
     if "openrouter.ai" in s["base_url"]:
-        headers["X-Title"] = "AI Glasses"
+        headers["X-Title"] = "Marvis"
     data = json.dumps(payload).encode() if payload is not None else None
     if not s["base_url"].startswith(("http://", "https://")):
         raise CloudError("No address is set for this service (Settings → Big brain).")

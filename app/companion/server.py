@@ -1,4 +1,4 @@
-"""HTTP API for the AI Glasses companion. Python standard library only."""
+"""HTTP API for the Marvis. Python standard library only."""
 from __future__ import annotations
 
 import base64
@@ -166,7 +166,7 @@ def health() -> dict[str, Any]:
     vision_ok = any(m["name"] in (c["vision_model"], c["vision_model"] + ":latest") for m in installed)
     free = shutil.disk_usage(Path.home()).free
     return {
-        "app": "AI Glasses Local Companion", "version": "2.0",
+        "app": "Marvis", "version": "2.0",
         "offline_only": c["offline_only"],
         "online": web.online() if c.get("online_mode", True) else False,
         "cloud_active": cloud_brain_active(),

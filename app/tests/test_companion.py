@@ -83,7 +83,7 @@ class CompanionTests(unittest.TestCase):
     def test_static_and_health(self):
         code, ctype, body = call("/")
         self.assertEqual(code, 200)
-        self.assertIn(b"AI Glasses", body)
+        self.assertIn(b"Marvis", body)
         code, _, body = call("/api/health")
         h = json.loads(body)
         self.assertTrue(h["ollama_model_available"])

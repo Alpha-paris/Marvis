@@ -1,4 +1,4 @@
-# Marvis (AI Glasses) — project guide for Claude Code
+# Marvis — project guide for Claude Code
 
 Marvis is Ayoub's private AI assistant for smart glasses. Everything runs locally on his Mac
 (MacBook, 8 GB RAM): no cloud by default. The project lives on the external NEURO drive.

@@ -16,7 +16,7 @@ import urllib.request
 from typing import Any
 from xml.etree import ElementTree
 
-UA = "Mozilla/5.0 (Macintosh; AI Glasses personal assistant)"
+UA = "Mozilla/5.0 (Macintosh; Marvis personal assistant)"
 _online_cache: tuple[float, bool] = (0.0, False)
 
 

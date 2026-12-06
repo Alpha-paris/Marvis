@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Start the AI Glasses companion: http://127.0.0.1:8765"""
+"""Start the Marvis: http://127.0.0.1:8765"""
 import atexit
 import os
 import sys
@@ -17,7 +17,7 @@ def main() -> None:
     atexit.register(stt.close)
     atexit.register(store.flush)
     httpd = serve(host, port, warm=os.environ.get("AI_GLASSES_NO_WARM") != "1")
-    print("AI Glasses companion 2.0")
+    print("Marvis 2.0")
     print(f"  Open  http://127.0.0.1:{port}")
     print("  Models are loading in the background; the status light turns green when ready.")
     print("  Trusted Wi-Fi only: there is no password on this server.", flush=True)

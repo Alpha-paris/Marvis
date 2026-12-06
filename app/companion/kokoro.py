@@ -94,7 +94,7 @@ def fetch_light_model() -> None:
         part = MODEL_INT8.with_suffix(".part")
         try:
             from .web import _SSL
-            req = urllib.request.Request(INT8_URL, headers={"User-Agent": "AI-Glasses/2"})
+            req = urllib.request.Request(INT8_URL, headers={"User-Agent": "Marvis/2"})
             with urllib.request.urlopen(req, timeout=60, context=_SSL) as r, open(part, "wb") as f:
                 while chunk := r.read(1 << 20):
                     f.write(chunk)
