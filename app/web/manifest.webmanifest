@@ -1,0 +1,9 @@
+{
+  "name": "AI Glasses",
+  "short_name": "AI Glasses",
+  "start_url": "/#home",
+  "display": "standalone",
+  "background_color": "#0c1220",
+  "theme_color": "#0c1220",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

@@ -1,1 +1,0 @@
-# AURA AI Glasses Assistant

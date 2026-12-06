@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0c1220">
+  <meta name="description" content="Private AI for your glasses, running on this Mac.">
+  <title>AI Glasses</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='20' cy='32' r='13' fill='none' stroke='%238fe9ff' stroke-width='5'/%3E%3Ccircle cx='44' cy='32' r='13' fill='none' stroke='%23c8a8ff' stroke-width='5'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/app.css">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <!-- Offline 3D: the libraries are vendored in /vendor (no CDN). -->
+  <script type="importmap">
+  { "imports": {
+      "three": "/vendor/three/build/three.module.js",
+      "three/addons/": "/vendor/three/jsm/",
+      "@pixiv/three-vrm": "/vendor/three-vrm/three-vrm.module.js"
+  } }
+  </script>
+</head>
+<body data-state="idle">
+  <div class="shell">
+    <nav class="rail" id="nav" aria-label="Sections">
+      <div class="mark" aria-hidden="true"><i></i><i></i></div>
+      <button type="button" class="tab" data-page="assistant" aria-label="Lens" title="Lens"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3"/></svg><span>Lens</span></button>
+      <button type="button" class="tab" data-page="today" aria-label="Today" title="Today"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16M8.5 14.5l2 2 4-4"/></svg><span>Today</span></button>
+      <button type="button" class="tab" data-page="translate" aria-label="Translate" title="Translate"><svg viewBox="0 0 24 24"><path d="M4 7h11M9 4v3m3.5 0c-.8 4-3.6 7-7.5 8.5M7 10.5c1.2 2 3 3.4 5 4.2"/><path d="M13 20l3.5-8 3.5 8m-6-2.5h5"/></svg><span>Translate</span></button>
+      <button type="button" class="tab" data-page="devices" aria-label="Devices" title="Devices"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="13" height="10" rx="2"/><path d="M7 18h5M9.5 14v4"/><rect x="17.5" y="8" width="4" height="10" rx="1.4"/><path d="M19.5 15.5h.01"/></svg><span>Devices</span></button>
+      <button type="button" class="tab" data-page="build" aria-label="Build" title="Build"><svg viewBox="0 0 24 24"><path d="M8 7 3 12l5 5M16 7l5 5-5 5M14 4l-4 16"/></svg><span>Build</span></button>
+      <button type="button" class="tab" data-page="settings" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24"><path d="M4 7h10m4 0h2M4 17h4m4 0h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg><span>Settings</span></button>
+      <div class="rail-status" id="railStatus" title="Engine status"><i></i></div>
+    </nav>
+
+    <main>
+      <!-- ================================================= Home dashboard -->
+      <section class="page" id="home" aria-label="Home" hidden>
+        <div class="dash">
+          <header class="dash-head">
+            <div>
+              <p class="dash-clock" id="dClock">--:--</p>
+              <p class="dash-date" id="dDate"></p>
+            </div>
+            <div class="dash-badges">
+              <span class="badge" id="dOffline"><i></i>Offline-ready</span>
+              <span class="badge" id="dModel"><i></i>Qwen</span>
+            </div>
+          </header>
+
+          <section class="dash-view hud-frame" aria-label="What the glasses display shows">
+            <video id="dCam" playsinline muted></video>
+            <div class="view-scene" aria-hidden="true"></div>
+            <div class="view-hud">
+              <div class="hud-top"><span id="hTime">--:--</span><span id="hRec" hidden>● REC</span><span id="hBattery">◐ --%</span></div>
+              <div class="hud-main">
+                <p class="hud-heard" id="hHeard"></p>
+                <p class="hud-line" id="hLine">Say "start translation" or ask anything.</p>
+              </div>
+              <div class="hud-bottom"><span id="hMode">Assistant</span><span id="hLatency"></span></div>
+            </div>
+            <span class="view-label">Glasses view · live preview of the display</span>
+          </section>
+
+          <section class="dash-actions" aria-label="Quick actions">
+            <button type="button" class="act-btn primary-act" data-run="talk"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg><span>Talk</span></button>
+            <button type="button" class="act-btn" data-run="open the camera"><svg viewBox="0 0 24 24"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6H8l1.5-2h5L16 6h2.5A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><circle cx="12" cy="13" r="3.6"/></svg><span>Camera</span></button>
+            <button type="button" class="act-btn" data-run="describe everything you see"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Describe</span></button>
+            <button type="button" class="act-btn" data-run="take a photo"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/></svg><span>Photo</span></button>
+            <button type="button" class="act-btn" data-run="record a video for 10 seconds"><svg viewBox="0 0 24 24"><rect x="3" y="6.5" width="12.5" height="11" rx="2.5"/><path d="M15.5 10.5 21 7.5v9l-5.5-3"/></svg><span>Video 10 s</span></button>
+            <button type="button" class="act-btn" data-run="start translation"><svg viewBox="0 0 24 24"><path d="M4 7h11M9 4v3m3.5 0c-.8 4-3.6 7-7.5 8.5M7 10.5c1.2 2 3 3.4 5 4.2"/><path d="M13 20l3.5-8 3.5 8m-6-2.5h5"/></svg><span>Translate</span></button>
+            <button type="button" class="act-btn" data-run="set a timer for 5 minutes"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/></svg><span>Timer 5 min</span></button>
+            <button type="button" class="act-btn" data-run="what is my battery"><svg viewBox="0 0 24 24"><rect x="2.5" y="7" width="17" height="10" rx="2.5"/><path d="M21.5 10.5v3M6 10.5v3M9.5 10.5v3"/></svg><span>Battery</span></button>
+          </section>
+
+          <section class="dash-card hud-frame dash-engines" aria-label="Engines">
+            <h2>Engines</h2>
+            <div class="gauges" id="dGauges"></div>
+            <p class="dash-note" id="dTip"></p>
+          </section>
+
+          <section class="dash-card hud-frame dash-speed" aria-label="Response speed">
+            <div class="card-row"><h2>Response speed</h2><span class="legend"><i class="l-first"></i>first word <i class="l-total"></i>full reply</span></div>
+            <svg id="dSpark" class="spark" viewBox="0 0 320 110" preserveAspectRatio="none" role="img" aria-label="Response times of the last replies"></svg>
+            <div class="speed-stats" id="dSpeedStats"></div>
+          </section>
+
+          <section class="dash-card hud-frame dash-feed" aria-label="Recent activity">
+            <div class="card-row"><h2>Recent activity</h2><button type="button" class="link" data-go="history">All history</button></div>
+            <ol class="feed" id="dFeed"></ol>
+          </section>
+
+          <section class="dash-card hud-frame dash-memory" aria-label="What the AI remembers">
+            <div class="card-row"><h2>Memory</h2><span class="dash-note">Say "remember …" to add</span></div>
+            <ul class="facts" id="dFacts"></ul>
+          </section>
+        </div>
+      </section>
+
+      <!-- ================================================= Assistant -->
+      <section class="page" id="assistant" aria-label="Lens" hidden>
+        <div class="room">
+          <canvas class="dust" id="dust" aria-hidden="true"></canvas>
+          <aside class="side">
+          <div class="body-stage" id="bodyStage"><canvas id="bodyCanvas" aria-hidden="true"></canvas></div>
+          <header class="glance">
+            <span class="glance-time" id="gClock">--:--</span>
+            <span class="glance-weather" id="gWeather" hidden></span>
+            <span class="glance-next" id="gNext" hidden></span>
+            <span class="glance-dot"><span class="dot" id="engineDot"></span></span>
+          </header>
+          <p class="engine-line" id="engineLine" role="status"></p>
+          <div class="pills" id="pills" aria-live="polite"></div>
+
+          <div class="avatar-wrap" id="avatarWrap" role="button" tabindex="0" aria-label="Start a voice conversation">
+            <canvas id="avatarCanvas" class="avatar-canvas" aria-hidden="true"></canvas>
+          </div>
+          <button type="button" class="lens" id="lens" aria-label="Start a voice conversation">
+            <span class="lens-rim" aria-hidden="true"></span>
+              <span class="lens-glass" aria-hidden="true">
+                <video id="cameraFeed" playsinline muted></video>
+                <canvas id="cameraCanvas" class="cam-canvas"></canvas>
+                <canvas id="camBoxes" class="cam-boxes"></canvas>
+                <span class="cam-badge" id="camBadge"><i></i><b id="camBadgeText">LIVE</b></span>
+                <span class="cam-flash" id="camFlash"></span>
+                <span class="cam-subs" id="camSubs"><span class="cs-you" id="csYou"></span><span class="cs-ai" id="csAi"></span></span>
+                <span class="reticle"><i></i><i></i><i></i><i></i></span>
+                <canvas id="lensWave" class="lens-wave" aria-hidden="true"></canvas>
+              </span>
+              <canvas class="lens-core" id="lensCore" aria-hidden="true"></canvas>
+            <span class="lens-label" id="lensLabel">Tap</span>
+          </button>
+
+          <div class="side-grow" aria-hidden="true"></div>
+          <div class="cam-seen" id="camSeen" aria-live="polite"></div>
+          <div class="cam-bar" id="camBar" role="group" aria-label="Photo and video">
+            <button type="button" class="cap-btn" id="shotBtn" title="Take a photo"><svg viewBox="0 0 24 24"><path d="M9 4h6l1.5 2H20a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h3.5z"/><circle cx="12" cy="12.5" r="3.6"/></svg><span>Photo</span></button>
+            <button type="button" class="cap-btn cap-rec" id="recBtn" title="Record a video"><i class="rec-dot"></i><span id="recLabel">Video</span></button>
+          </div>
+
+          <div class="voice-bar" id="voiceBar" role="group" aria-label="Voice">
+            <span class="vb-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+            <button type="button" class="vb-btn" id="vPause" title="Pause the voice (P)"><svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>Pause</button>
+            <button type="button" class="vb-btn" id="vResume" title="Continue (P)" hidden><svg viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></svg>Resume</button>
+            <button type="button" class="vb-btn stop" id="vStop" title="Stop (Esc)"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>Stop</button>
+          </div>
+
+          <div class="subs" id="subs" aria-live="polite">
+            <p class="heard" id="heard"></p>
+            <p class="caption" id="caption"></p>
+            <div class="fb" id="fb"></div>
+          </div>
+
+          <div class="dock">
+            <button type="button" class="orb-btn" id="camButton" aria-pressed="false" aria-label="Camera" title="Camera"><svg viewBox="0 0 24 24"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6H8l1.5-2h5L16 6h2.5A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><circle cx="12" cy="13" r="3.6"/></svg></button>
+            <button type="button" class="orb-btn look" id="lookButton" aria-label="Look" title="Look" disabled><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+            <button type="button" class="orb-btn" id="kbButton" aria-pressed="false" aria-label="Type" title="Type"><svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6.5 10h.01M10 10h.01M13.5 10h.01M17 10h.01M7.5 14h9"/></svg></button>
+            <button type="button" class="orb-btn" id="muteButton" aria-pressed="false" aria-label="Voice on or off" title="Voice"><svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="wave" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg></button>
+          </div>
+          </aside>
+
+          <section class="chat-col" aria-label="Conversation">
+            <header class="chat-head">
+              <div><b>Conversation</b><span class="chat-sub">voice + text · press P to pause the voice</span></div>
+              <span class="chat-actions"><button type="button" class="ghost small" id="chatToggle" aria-expanded="true" aria-controls="chat">Hide</button>
+              <button type="button" class="ghost small" id="newChat">New chat</button></span>
+            </header>
+            <ol id="chat" class="chat"></ol>
+            <form class="composer" id="composer">
+            <label class="attach" title="Ask about a photo" aria-label="Ask about a photo"><input type="file" id="photoInput" accept="image/*" hidden><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 16l5-5 4 4 3-3 6 6"/><circle cx="16" cy="9" r="1.6"/></svg></label>
+            <input id="ask" autocomplete="off" placeholder="Ask anything" aria-label="Message">
+            <button type="submit" aria-label="Send"><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button>
+          </form>
+            <p class="telemetry" id="telemetry" hidden></p>
+          </section>
+
+          <div class="mcard" id="mcard" hidden>
+            <div class="mcard-head"><span class="mcard-kicker" id="mcKicker">Mission</span><b id="mcTitle"></b></div>
+            <ol class="mcard-steps" id="mcSteps"></ol>
+            <div class="mcard-actions" id="mcActions">
+              <button type="button" class="ghost small" id="mcCancel">Cancel</button>
+              <button type="button" class="primary small" id="mcAccept">Accept</button>
+            </div>
+          </div>
+        </div>
+        <div class="lightbox" id="lightbox" hidden><img id="lightboxImg" alt="Photo"><button type="button" class="ghost small" id="lightboxClose">Close</button></div>
+      </section>
+
+      <!-- ================================================= Translate -->
+      <section class="page" id="today" aria-label="Today" hidden>
+        <div class="page-inner">
+          <header class="page-head"><h1>Today</h1></header>
+          <form class="composer build-ask" id="todayForm">
+            <input id="todayText" autocomplete="off" placeholder="Remind me at 6 pm to call mom · add bread to my shopping list · note: …">
+            <button type="submit" aria-label="Add"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+          </form>
+          <div class="today-grid">
+            <section class="panel"><h2>Reminders</h2><ul class="td-list" id="tdReminders"></ul></section>
+            <section class="panel"><h2>Shopping</h2><ul class="td-list" id="tdShopping"></ul>
+              <form class="td-add" id="shopForm"><input id="shopText" autocomplete="off" placeholder="Add an item"></form></section>
+            <section class="panel"><h2>To do</h2><ul class="td-list" id="tdTodo"></ul>
+              <form class="td-add" id="todoForm"><input id="todoText" autocomplete="off" placeholder="Add a task"></form></section>
+            <section class="panel"><h2>Notes</h2><ul class="td-list" id="tdNotes"></ul></section>
+          </div>
+          <p class="fine">Say it too: “remind me in 20 minutes to…”, “wake me up at 7”, “what’s on my shopping list?”, “100 euros in dirhams”, “next prayer”.</p>
+        </div>
+      </section>
+
+      <section class="page" id="translate" aria-label="Translate" hidden>
+        <div class="page-inner">
+          <header class="page-head">
+            <h1>Conversation translator</h1>
+            <p class="sub">Two people, two languages. Speak either one — it detects which, translates, and says it aloud.</p>
+          </header>
+
+          <div class="pair">
+            <label class="lang-pick"><span>You speak</span><select id="langA"></select></label>
+            <button type="button" class="swap" id="swap" aria-label="Swap languages"><svg viewBox="0 0 24 24"><path d="M7 7h12l-3.5-3.5M17 17H5l3.5 3.5"/></svg></button>
+            <label class="lang-pick"><span>They speak</span><select id="langB"></select></label>
+          </div>
+
+          <div class="tr-actions">
+            <button type="button" class="primary" id="trStart"><span class="rec"></span><span id="trStartLabel">Start listening</span></button>
+            <div class="meter" aria-hidden="true"><i id="trMeter"></i></div>
+            <span class="tr-state" id="trState">Ready</span>
+          </div>
+
+          <ol class="dialogue" id="dialogue">
+            <li class="empty">Pick two languages, press Start, and talk. Each pause sends the phrase.</li>
+          </ol>
+
+          <form class="composer tr-type" id="trForm">
+            <input id="trText" autocomplete="off" placeholder="Or type a phrase in your language" aria-label="Phrase to translate">
+            <button type="submit" aria-label="Translate"><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button>
+          </form>
+          <div class="tr-toggles">
+            <label class="switch"><input type="checkbox" id="trSpeak" checked><span></span>Speak translations</label>
+            <label class="switch"><input type="checkbox" id="trPolish"><span></span>Natural phrasing with Qwen (slower)</label>
+            <button type="button" class="link" id="trClear">Clear</button>
+          </div>
+          <p class="fine" id="trCoverage"></p>
+        </div>
+      </section>
+
+
+      <!-- ================================================= Teach -->
+      <section class="page" id="devices" aria-label="Devices" hidden>
+        <div class="page-inner">
+          <header class="page-head row"><h1>Devices</h1><button type="button" class="orb-btn" id="devRefresh" aria-label="Refresh" title="Refresh"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7L20 8.5"/><path d="M20 4v4.5h-4.5"/></svg></button></header>
+          <div class="grid2">
+            <section class="panel dev-card">
+              <div class="card-row"><h2>Bluetooth</h2><span class="row-gap"><button type="button" class="ghost small" id="btFind">Find new</button><label class="switch compact"><input type="checkbox" id="btPower"><span></span></label></span></div>
+              <ul class="tiles" id="btList"></ul>
+              <ul class="tiles bt-found" id="btFound" hidden></ul>
+              <label class="field bt-use"><span>Marvis talks and listens through</span><select id="btUse"><option value="">This Mac (default)</option></select></label>
+              <p class="note" id="btNote" hidden>One-time setup in Terminal: <code>brew install blueutil</code></p>
+            </section>
+            <section class="panel dev-card">
+              <div class="card-row"><h2>Hands-free</h2><label class="switch compact"><input type="checkbox" id="smOn"><span></span></label></div>
+              <p class="note">Marvis works without this app open, like a smart speaker: say “<b id="smName">Marvis</b>, what’s the weather?” Keep talking after an answer without the name.</p>
+              <div class="pair-row">
+                <label class="field"><span>Microphone</span><select id="smIn"><option value="">Mac default</option></select></label>
+                <label class="field"><span>Speaker</span><select id="smOut"><option value="">Mac default</option></select></label>
+              </div>
+              <p class="sm-status" id="smStatus"></p>
+            </section>
+            <section class="panel dev-card">
+              <div class="card-row"><h2>Glasses button</h2><label class="switch compact"><input type="checkbox" id="btButton"><span></span></label></div>
+              <p class="note">Press play/pause on your Bluetooth glasses or earbuds to talk to Marvis, press again to stop.</p>
+            </section>
+            <section class="panel span2 dev-card">
+              <div class="card-row"><h2>Nearby</h2><button type="button" class="ghost small" id="scanBtn">Scan</button></div>
+              <ul class="tiles" id="nearTiles"></ul>
+            </section>
+            <section class="panel span2 dev-card">
+              <div class="card-row"><h2>Missions</h2></div>
+              <ul class="tiles" id="missionTiles"></ul>
+            </section>
+            <section class="panel span2 dev-card">
+              <div class="card-row"><h2>Home</h2><a class="link" href="#settings" id="homeSetup">Connect</a></div>
+              <ul class="tiles" id="homeTiles"></ul>
+            </section>
+          </div>
+          <p class="fine">Say it too: “scan for devices”, “movie night”, “turn off the lights and connect my speaker”, then “yes”.</p>
+        </div>
+      </section>
+
+      <section class="page" id="build" aria-label="Build" hidden>
+        <div class="page-inner">
+          <header class="page-head"><h1>Build</h1></header>
+          <form class="composer build-ask" id="buildForm">
+            <input id="buildText" autocomplete="off" placeholder="What should Marvis build? e.g. a Python tic-tac-toe game">
+            <button type="submit" aria-label="Build"><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button>
+          </form>
+          <div class="build-grid">
+            <ul class="proj-list" id="projList"></ul>
+            <section class="panel proj-detail" id="projDetail" hidden>
+              <div class="card-row"><h2 id="pdName"></h2><span class="pd-status" id="pdStatus"></span></div>
+              <p class="note" id="pdRequest"></p>
+              <div class="file-tabs" id="pdTabs"></div>
+              <pre class="code" id="pdCode"></pre>
+              <h3 class="pd-h">Output</h3>
+              <pre class="code out" id="pdOut"></pre>
+              <form class="composer pd-improve" id="pdImproveForm">
+                <input id="pdImprove" autocomplete="off" placeholder="Improve it: add a score, save to a file, use a GUI…">
+                <button type="submit" aria-label="Improve"><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button>
+              </form>
+              <div class="save-row"><button type="button" class="ghost small" id="pdRun">Run again</button><button type="button" class="ghost small" id="pdOpen">Open folder</button><button type="button" class="ghost small danger" id="pdDelete">Delete</button></div>
+            </section>
+          </div>
+          <p class="fine">Say it too: “build me a Python program that…”, “crée-moi un jeu…”, then “yes”. Projects are saved in ai-glasses/projects.</p>
+        </div>
+      </section>
+
+      <!-- ================================================= Engines -->
+      <section class="page" id="engines" aria-label="Engines" hidden>
+        <div class="page-inner">
+          <header class="page-head">
+            <h1>Engines</h1>
+            <p class="sub">Everything below runs on this Mac. Pick your Qwen models and measure how fast each engine answers.</p>
+          </header>
+
+          <div class="grid2">
+            <section class="panel">
+              <h2>Status</h2>
+              <ul class="tips" id="tips" aria-label="What is slowing it down"></ul>
+              <ul class="status-list" id="statusList"></ul>
+              <button type="button" class="ghost" id="warmButton">Reload models into memory</button>
+            </section>
+
+            <section class="panel span2">
+              <div class="card-row"><h2>AI models</h2><span class="note" id="hubFree"></span></div>
+              <ul class="model-list" id="hubList"></ul>
+              <div class="card-row" style="margin-top:16px"><h2>Head-to-head test</h2><button type="button" class="primary small" id="cmpBtn">Compare installed models</button></div>
+              <p class="note">Same 5 questions (fact, reasoning, explanation, French, advice), answered exactly like in a conversation on this Mac.</p>
+              <p class="note" id="cmpStage"></p>
+              <div class="cmp" id="cmpResult"></div>
+            </section>
+
+            <section class="panel">
+              <h2>Speed test</h2>
+              <p class="note">Runs Whisper on an 11-second clip, one Argos translation, and a short Qwen reply.</p>
+              <div class="bench" id="bench"></div>
+              <button type="button" class="primary small" id="benchButton">Run speed test</button>
+            </section>
+
+            <section class="panel">
+              <h2>Qwen models</h2>
+              <label class="field"><span>Conversation</span><select id="chatModel"></select></label>
+              <label class="field"><span>Vision (camera and photos)</span><select id="visionModel"></select></label>
+              <p class="note" id="modelHint"></p>
+              <button type="button" class="primary small" id="saveModels">Use these models</button>
+            </section>
+
+            <section class="panel">
+              <h2>Speech recognition</h2>
+              <label class="field"><span>Whisper program</span><input id="whisperCli" spellcheck="false"></label>
+              <label class="field"><span>Whisper model file</span><input id="whisperModel" spellcheck="false"></label>
+              <p class="note">ggml-base is multilingual. Use ggml-small for better accuracy, ggml-base.en for English only.</p>
+              <button type="button" class="ghost" id="saveWhisper">Save paths</button>
+            </section>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================= History -->
+      <section class="page" id="history" aria-label="History" hidden>
+        <div class="page-inner">
+          <header class="page-head row">
+            <div><h1>History</h1><p class="sub">Stored only in this app's data folder on your Mac.</p></div>
+            <button type="button" class="ghost danger" id="clearHistory">Clear history</button>
+          </header>
+          <div class="filters" role="group" aria-label="Filter history">
+            <button type="button" class="chip on" data-kind="">All</button>
+            <button type="button" class="chip" data-kind="assistant">Assistant</button>
+            <button type="button" class="chip" data-kind="vision">Vision</button>
+            <button type="button" class="chip" data-kind="translation">Translations</button>
+          </div>
+          <ol class="history" id="historyList"></ol>
+        </div>
+      </section>
+
+      <!-- ================================================= Settings -->
+      <section class="page" id="settings" aria-label="Settings" hidden>
+        <div class="page-inner">
+          <header class="page-head row"><h1>Settings</h1>
+            <nav class="more-links" aria-label="More">
+              <a href="#engines">Engines</a><a href="#history">History</a><a href="#home">Dashboard</a>
+            </nav></header>
+          <section class="panel loop-panel" aria-label="Smart loop">
+            <div class="card-row"><h2>Smart loop <span class="loop-state" id="loopState"></span></h2>
+              <button type="button" class="ghost small" id="loopCheck">Check now</button></div>
+            <p class="note">Marvis checks itself every 45 seconds, repairs what stopped and adapts to how fast this Mac is.</p>
+            <div class="loop-parts" id="loopParts"></div>
+            <ul class="loop-events" id="loopEvents" hidden></ul>
+          </section>
+          <form id="settingsForm" class="settings">
+          <div class="grid2">
+            <section class="panel set-card">
+              <h2>Voice</h2>
+              <p class="note">One natural voice — Kokoro “Heart”, the most human-sounding offline voice. Same voice in every answer.</p>
+              <label class="switch"><input type="checkbox" id="sStudio"><span></span>Studio voice — 48 kHz, 24-bit, clean pauses, crisp consonants, no clicks</label>
+              <label class="field"><span>Speed <b id="tSpeedVal" class="mono-val"></b></span><input type="range" id="tSpeed" min="0.7" max="1.4" step="0.05"></label>
+              <label class="field"><span>Pause between sentences <b id="tPauseVal" class="mono-val"></b></span><input type="range" id="tPause" min="0" max="900" step="50"></label>
+              <button type="button" class="ghost small" id="tPreview">Hear a sample</button>
+            </section>
+            <section class="panel set-card">
+              <h2>Conversation</h2>
+              <label class="field"><span>After each reply</span>
+                <select id="sAfter"><option value="listen">Wait for my next question, then sleep if I say nothing</option><option value="stop">Stop — I tap the orb to ask again</option></select></label>
+              <label class="field"><span>Wait for my next question (seconds)</span><input id="sListenSec" type="number" min="5" max="120" step="5"></label>
+              <label class="field"><span>Reply length</span>
+                <select id="sLength"><option value="short">Short — one to three sentences</option><option value="normal">Normal</option><option value="detailed">Detailed</option></select></label>
+              <label class="switch"><input type="checkbox" id="sSfx"><span></span>Interface sounds (listening, sent, done)</label>
+              <label class="switch"><input type="checkbox" id="sBarge"><span></span>Interrupt the AI by talking over it (best with headphones)</label>
+              <label class="switch"><input type="checkbox" id="sCaptions"><span></span>Live captions while I speak</label>
+            </section>
+            <section class="panel set-card">
+              <h2>Assistant</h2>
+              <div class="pair-row"><label class="field"><span>Assistant's name</span><input id="sAiName" placeholder="Nour"></label>
+              <label class="field"><span>Your name</span><input id="sUserName" placeholder="So it can call you by your name"></label></div>
+              <label class="switch"><input type="checkbox" id="sActions"><span></span>Let the AI act on this Mac: reminders, calendar, notes, apps, volume, files, photos, timers</label>
+              <label class="switch"><input type="checkbox" id="sLook"><span></span>While the camera is on, let the AI see with every question (slower on 8 GB — otherwise it looks when you ask)</label>
+              <label class="field"><span>Avatar</span><select id="sAvatar"><option value="holo">Hologram (builds when you tap)</option><option value="wave">Voice wave only</option><option value="human">Human hologram (living portrait)</option><option value="body">Holographic body (from scratch, speaks)</option><option value="image">Living image (your reference picture)</option><option value="classic">Classic lens</option></select></label>
+            </section>
+            <section class="panel set-card">
+              <h2>Home</h2>
+              <label class="switch"><input type="checkbox" id="sHome"><span></span>Control my home by voice ("turn off the lights", "heating to 21")</label>
+              <label class="field"><span>Apple Home: Shortcuts folder</span><input id="sShortFolder" placeholder="Marvis"></label>
+              <p class="note">In the Shortcuts app, make a folder with this name and add one shortcut per action, for example “Living room lights on”. Marvis runs them when you say it.</p>
+              <label class="field"><span>Home Assistant address (optional)</span><input id="sHaUrl" placeholder="http://homeassistant.local:8123"></label>
+              <label class="field"><span>Home Assistant token</span><input id="sHaToken" type="password" autocomplete="off" placeholder="Long-lived access token"></label>
+              <div class="save-row"><button type="button" class="ghost" id="sHomeCheck">Find my devices</button><span id="sHomeResult" class="note" aria-live="polite"></span></div>
+            </section>
+<section class="panel span2 set-card">
+              <h2>Internet <span class="net-pill" id="kNet">checking…</span></h2>
+              <p class="note">Live weather, news, Wikipedia and web search. What it learns stays on this Mac for offline use.</p>
+              <div class="pair-row">
+                <label class="switch"><input type="checkbox" id="kOnline"><span></span>Use the internet when available</label>
+                <label class="switch"><input type="checkbox" id="kLearn"><span></span>Keep what it learns</label>
+              </div>
+              <div class="pair-row">
+                <label class="field"><span>Your city (for weather)</span><input id="kCity" placeholder="Puteaux"></label>
+                <label class="field"><span>Learn about a topic now</span><input id="kTopic" placeholder="Snapdragon AR1, Moroccan history, Python lists…"></label>
+              </div>
+              <div class="save-row"><button type="button" class="primary small" id="kLearnBtn">Learn it</button></div>
+              <p class="note" id="kCount"></p>
+              <ul class="teach-list" id="kList"></ul>
+            </section>
+<section class="panel span2 set-card">
+              <h2>Knowledge library <span class="net-pill" id="libSize"></span></h2>
+              <p class="note">Real documentation kept on this Mac. Marvis reads the right pages before answering questions about Python, AI, machine learning and robotics, and when it builds code.</p>
+              <ul class="model-list" id="libPacks"></ul>
+              <div class="save-row"><button type="button" class="ghost small" id="libOpen">Open my files folder</button><button type="button" class="ghost small" id="libImport">Add my files</button><span class="note" id="libMine"></span></div>
+              <label class="field"><span>Try a search</span><input id="libSearch" autocomplete="off" placeholder="how to read a CSV file in python"></label>
+              <ul class="lib-hits" id="libHits"></ul>
+            </section>
+<section class="panel span2 set-card">
+              <h2>Big brain <span class="net-pill" id="bState">off</span></h2>
+              <p class="note">A much bigger model answers while you are online; your Mac answers when it is not. Only text is sent, never images.</p>
+              <label class="switch"><input type="checkbox" id="bOn"><span></span>Use the big brain</label>
+              <label class="field"><span>While online</span><select id="bEngine"><option value="cloud_first">Cloud answers, Ollama sleeps (fastest, frees memory)</option><option value="local">Keep Ollama running too</option></select></label>
+              <div class="pair-row">
+                <label class="field"><span>Service</span><select id="bProvider"></select></label>
+                <label class="field"><span>When to use it</span><select id="bMode"><option value="always">Every question (smartest)</option><option value="smart">Only hard questions (more private)</option></select></label>
+              </div>
+              <div class="pair-row">
+                <label class="field"><span>API key <a id="bKeyLink" href="#" target="_blank" rel="noopener">get a free key ↗</a></span><input id="bKey" type="password" autocomplete="off" placeholder="Paste your key"></label>
+                <label class="field"><span>Model</span><input id="bModel" list="bModels" placeholder="suggested model"><datalist id="bModels"></datalist></label>
+              </div>
+              <label class="field"><span>Camera model (blank = suggested)</span><input id="bVision" placeholder="vision model"></label>
+              <label class="field" id="bUrlRow" hidden><span>Address</span><input id="bUrl" placeholder="http://192.168.1.20:11434/v1"></label>
+              <div class="save-row"><button type="button" class="ghost" id="bList">List models</button><button type="button" class="ghost" id="bTest">Test</button></div>
+              <p class="note" id="bResult"></p>
+              <h3 class="keys-title">My API keys</h3>
+              <p class="note">Save a key for each service you like. Keys stay on this Mac and are never shown again. If the chosen service fails or runs out of free use, Marvis switches to the next working key by itself.</p>
+              <label class="switch"><input type="checkbox" id="bFallback"><span></span>If one service fails, use my other keys</label>
+              <ul class="key-list" id="bKeys"></ul>
+              <div class="save-row"><button type="button" class="primary small" id="bTestAll">Test all my keys</button><span class="note" id="bAllResult"></span></div>
+            </section>
+<section class="panel span2 set-card">
+              <h2>My voice <span class="net-pill" id="mvState">off</span></h2>
+              <p class="note">Marvis can speak with YOUR voice and accent (cloned on this Mac with Chatterbox, never sent online). Press Record, then read the text below out loud, calmly, for 15 seconds.</p>
+              <blockquote class="note" id="mvText"></blockquote>
+              <div class="save-row"><button type="button" class="primary small" id="mvRecord">Record my voice (15 s)</button><span class="note" id="mvCount"></span></div>
+              <label class="switch"><input type="checkbox" id="mvUse"><span></span>Speak with my voice</label>
+              <p class="note" id="mvInfo"></p>
+            </section>
+<section class="panel span2 set-card">
+              <h2>Teach the offline brain <span class="net-pill" id="tchState">idle</span></h2>
+              <p class="note">The big brain answers about 1,500 everyday questions (English, French, Darija). Each answer becomes a lesson for the small brain on this Mac, so it can answer the same way without internet. Slow on purpose, to stay inside the free limit: about 2 hours of lessons per day. You can keep using Marvis meanwhile.</p>
+              <div class="save-row"><button type="button" class="primary small" id="tchStart">Start lessons</button><button type="button" class="ghost small" id="tchStop">Pause</button><span class="note" id="tchCount"></span></div>
+              <p class="note" id="tchInfo"></p>
+              <p class="note" id="tchLearn"></p>
+            </section>
+            <section class="panel set-card">
+              <h2>Translator</h2>
+              <label class="field"><span>Default language A</span><select id="sSrc"></select></label>
+              <label class="field"><span>Default language B</span><select id="sDst"></select></label>
+              <label class="field"><span>Phrasing</span>
+                <select id="sStyle"><option value="natural">Natural conversation</option><option value="formal">Formal</option><option value="literal">Literal</option></select></label>
+              <label class="switch"><input type="checkbox" id="sPolish"><span></span>Polish translations with Qwen by default</label>
+              <label class="switch"><input type="checkbox" id="sVoice"><span></span>Speak translations aloud by default</label>
+            </section>
+            <section class="panel set-card">
+              <h2>Glasses</h2>
+              <label class="field"><span>Hardware profile</span>
+                <select id="sAdapter"><option value="generic_bluetooth">Bluetooth audio (works now)</option><option value="esp32_s3">ESP32-S3 prototype · bridge needed</option><option value="rayban_meta">Ray-Ban Meta · bridge needed</option><option value="custom">Custom bridge</option></select></label>
+              <p class="note">Bluetooth glasses work today as the Mac's microphone and speaker. Camera and buttons on the glasses need a bridge; until then the Mac or phone camera stands in.</p>
+            </section>
+          </div>
+          <div class="save-bar"><span id="settingsStatus" class="note" aria-live="polite"></span><button type="submit" class="primary small">Save</button></div>
+          </form>
+        </div>
+      </section>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" hidden></div>
+  <script type="module" src="/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "image": "marvis_human.png",
+  "eyeL": [0.441, 0.709], "eyeR": [0.566, 0.709], "eyeR_size": [0.034, 0.022],
+  "mouth": [0.508, 0.506], "mouthW": 0.045,
+  "head": [0.505, 0.66], "headR": [0.16, 0.3],
+  "neck": [0.5, 0.33], "chest": [0.53, 0.06],
+  "zoom": 0.86, "frameY": 0.56,
+  "maxParticles": 150000
+}
